@@ -1,0 +1,52 @@
+# Source cells 40-42: [91, -64, 0]. Results go to cells 43-45.
+- op: load
+  b: 40
+  c: 1
+- op: load
+  b: 91
+  c: 2
+- op: write
+  b: 1
+  c: 2
+
+# Load a positive magnitude first, then negate it in place.
+- op: load
+  b: 41
+  c: 1
+- op: load
+  b: 64
+  c: 2
+- op: write
+  b: 1
+  c: 2
+- op: neg
+  b: 1
+  c: 41
+
+# Cell 42 begins at zero. Set cell 45 to 64 to show that NEG writes zero.
+- op: load
+  b: 45
+  c: 1
+- op: write
+  b: 1
+  c: 2
+
+# Read each operand by its direct address and use register 1 for the target.
+- op: load
+  b: 43
+  c: 1
+- op: neg
+  b: 1
+  c: 40
+- op: load
+  b: 44
+  c: 1
+- op: neg
+  b: 1
+  c: 41
+- op: load
+  b: 45
+  c: 1
+- op: neg
+  b: 1
+  c: 42

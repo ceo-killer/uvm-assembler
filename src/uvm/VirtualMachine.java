@@ -53,8 +53,7 @@ final class VirtualMachine {
             case LOAD -> registers[(int) c] = b;
             case READ -> registers[b] = read(registers[(int) c]);
             case WRITE -> write(registers[b], registers[(int) c]);
-            case NEG -> throw new IllegalArgumentException(
-                    "Унарный минус доступен с четвёртого этапа");
+            case NEG -> write(registers[b], -read(c));
         }
     }
 

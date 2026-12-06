@@ -18,9 +18,11 @@ make test
 
 ```powershell
 .\run.bat assemble examples/specification.yaml output/specification.bin --test
-javac --release 17 -encoding UTF-8 -cp build/classes -d build/classes tests/uvm/*.java
-java -cp build/classes uvm.AssemblyTextTest
-java -cp build/classes uvm.MachineCodeTest
+$sources = (Get-ChildItem tests/uvm/*.java).FullName
+javac --release 17 -encoding UTF-8 -cp build/classes -d build/classes $sources
+Get-ChildItem tests/uvm/*Test.java | ForEach-Object {
+    java -cp build/classes "uvm.$($_.BaseName)"
+}
 ```
 
 Параметры `assemble SOURCE OUTPUT [--test]`: путь к YAML, путь к выходному
@@ -111,3 +113,30 @@ cat output/neg.csv
 
 По адресам 40–42 значения `91, -64, 0`, по адресам 43–45 результаты
 `-91, 64, 0`.
+
+## Вектор из десяти элементов
+
+Программы записывают исходные значения в память. Для каждого элемента
+загружается его адрес в регистр, а затем `neg` записывает результат в ту
+же ячейку. Отрицательные входные значения создаются самой командой `neg`
+на этапе инициализации.
+
+```sh
+sh run.sh assemble examples/vector-positive.yaml output/positive.bin
+sh run.sh interpret output/positive.bin output/positive.csv 100 109
+sh run.sh assemble examples/vector-mixed.yaml output/mixed.bin
+sh run.sh interpret output/mixed.bin output/mixed.csv 200 209
+sh run.sh assemble examples/vector-boundaries.yaml output/boundaries.bin
+sh run.sh interpret output/boundaries.bin output/boundaries.csv 300 309
+```
+
+| Пример | Адреса | Ожидаемые значения по порядку |
+| --- | --- | --- |
+| positive | 100–109 | -1, -2, -3, -4, -5, -6, -7, -8, -9, -10 |
+| mixed | 200–209 | 0, 5, -17, 23, 0, -64, 1024, -3, 8, 0 |
+| boundaries | 300–309 | -67108863, 67108863, -33554432, 33554432, -255, 256, -4096, 4097, 0, -1 |
+
+`make test` проверяет поля, эталонные байты, чтение и запись памяти,
+унарный минус и три ожидаемых дампа. Для отдельной демонстрации есть ветки
+`stage-1`–`stage-5`. В клоне их можно открыть командами
+`git switch stage-1`, `git switch stage-2` и так далее.

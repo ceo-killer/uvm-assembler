@@ -1,0 +1,12 @@
+- op: load
+  b: 787
+  c: 15
+- op: read
+  b: 6
+  c: 9
+- op: write
+  b: 18
+  c: 15
+- op: neg
+  b: 29
+  c: 1
